@@ -8,6 +8,10 @@ import { Facebook, Lock, Mail } from "lucide-react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import ATSScoring from "@/components/ATSScoring";
+import ResumeBuilder from "@/components/ResumeBuilder";
+import JobMatchAnalyzer from "@/components/JobMatchAnalyzer";
+import InterviewPrep from "@/components/InterviewPrep";
+import PortfolioBuilder from "@/components/PortfolioBuilder";
 
 const Index = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -162,7 +166,11 @@ const Index = () => {
           
           <main className="flex-1 p-8 overflow-auto bg-muted/30">
             <div className="max-w-[210mm] mx-auto bg-background shadow-lg min-h-[297mm] p-12">
+              {activeSection === "resume-builder" && <ResumeBuilder />}
+              {activeSection === "job-match" && <JobMatchAnalyzer />}
               {activeSection === "ats-scoring" && <ATSScoring />}
+              {activeSection === "interview-prep" && <InterviewPrep />}
+              {activeSection === "portfolio-builder" && <PortfolioBuilder />}
             </div>
           </main>
         </div>
