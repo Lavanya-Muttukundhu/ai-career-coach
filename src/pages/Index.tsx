@@ -4,20 +4,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Facebook, Lock, Mail, LogOut } from "lucide-react";
-import Hero from "@/components/Hero";
-import Features from "@/components/Features";
-import HowItWorks from "@/components/HowItWorks";
-import ChatInterface from "@/components/ChatInterface";
+import { Facebook, Lock, Mail } from "lucide-react";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/AppSidebar";
 import ATSScoring from "@/components/ATSScoring";
-import TechStack from "@/components/TechStack";
-import Footer from "@/components/Footer";
 
 const Index = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [activeSection, setActiveSection] = useState("ats-scoring");
   const { toast } = useToast();
 
   useEffect(() => {
@@ -63,6 +60,8 @@ const Index = () => {
   const handleLogout = () => {
     localStorage.removeItem("user");
     setIsAuthenticated(false);
+    setEmail("");
+    setPassword("");
     toast({
       title: "Logged out",
       description: "You have been logged out successfully",
@@ -148,21 +147,27 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="fixed top-4 right-4 z-50">
-        <Button onClick={handleLogout} variant="outline" size="sm">
-          <LogOut className="w-4 h-4 mr-2" />
-          Logout
-        </Button>
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full">
+        <AppSidebar 
+          activeSection={activeSection} 
+          onSectionChange={setActiveSection}
+          onLogout={handleLogout}
+        />
+        
+        <div className="flex-1 flex flex-col">
+          <header className="h-12 flex items-center border-b px-4">
+            <SidebarTrigger />
+          </header>
+          
+          <main className="flex-1 p-8 overflow-auto bg-muted/30">
+            <div className="max-w-[210mm] mx-auto bg-background shadow-lg min-h-[297mm] p-12">
+              {activeSection === "ats-scoring" && <ATSScoring />}
+            </div>
+          </main>
+        </div>
       </div>
-      <Hero />
-      <Features />
-      <HowItWorks />
-      <ChatInterface />
-      <ATSScoring />
-      <TechStack />
-      <Footer />
-    </div>
+    </SidebarProvider>
   );
 };
 
