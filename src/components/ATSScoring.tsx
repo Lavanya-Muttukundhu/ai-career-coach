@@ -73,10 +73,11 @@ const ATSScoring = () => {
       
       const matched = jobKeywords.filter(kw => 
         resumeKeywords.some(rk => rk.toLowerCase().includes(kw.toLowerCase()))
-      );
+      ).filter(kw => kw.trim().length > 0);
+      
       const missing = jobKeywords.filter(kw => 
         !resumeKeywords.some(rk => rk.toLowerCase().includes(kw.toLowerCase()))
-      );
+      ).filter(kw => kw.trim().length > 0);
 
       const keywordScore = (matched.length / jobKeywords.length) * 100;
       
@@ -142,9 +143,6 @@ const ATSScoring = () => {
       <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-4xl md:text-5xl font-bold mb-4">ATS Score Analyzer</h2>
-          <p className="text-xl text-muted-foreground">
-            Get instant feedback on how well your resume matches job requirements
-          </p>
           <Badge variant="outline" className="mt-4">
             <CheckCircle2 className="w-3 h-3 mr-1" />
             100% Offline Processing
