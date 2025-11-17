@@ -1,4 +1,4 @@
-import { FileText, LogOut } from "lucide-react";
+import { FileText, LogOut, PenTool, Target, MessageSquare, Briefcase } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -17,7 +17,11 @@ interface AppSidebarProps {
 }
 
 const sections = [
+  { id: "resume-builder", title: "Resume Builder", icon: PenTool },
+  { id: "job-match", title: "Job Match Analyzer", icon: Target },
   { id: "ats-scoring", title: "ATS Score Analyzer", icon: FileText },
+  { id: "interview-prep", title: "Interview Prep", icon: MessageSquare },
+  { id: "portfolio-builder", title: "Portfolio Builder", icon: Briefcase },
 ];
 
 export function AppSidebar({ activeSection, onSectionChange, onLogout }: AppSidebarProps) {
