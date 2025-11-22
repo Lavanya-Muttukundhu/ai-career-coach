@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Facebook, Lock, Mail } from "lucide-react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -15,8 +16,11 @@ import PortfolioBuilder from "@/components/PortfolioBuilder";
 
 const Index = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [signupConfirmPassword, setSignupConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [activeSection, setActiveSection] = useState("ats-scoring");
   const { toast } = useToast();
@@ -28,10 +32,10 @@ const Index = () => {
     }
   }, []);
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email || !password) {
+    if (!loginEmail || !loginPassword) {
       toast({
         title: "Missing information",
         description: "Please enter both email and password",
@@ -43,41 +47,97 @@ const Index = () => {
     setIsLoading(true);
     
     setTimeout(() => {
-      // Get existing users or create new array
       const usersData = localStorage.getItem("users");
       const users = usersData ? JSON.parse(usersData) : [];
       
-      // Check if user exists
-      const existingUser = users.find((u: any) => u.email === email);
+      const existingUser = users.find((u: any) => u.email === loginEmail);
+      
+      if (!existingUser) {
+        toast({
+          title: "Login failed",
+          description: "No account found with this email",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      if (existingUser.password !== loginPassword) {
+        toast({
+          title: "Login failed",
+          description: "Invalid password",
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      localStorage.setItem("user", JSON.stringify({ email: loginEmail, authenticated: true }));
+      setIsAuthenticated(true);
+      toast({
+        title: "Login successful",
+        description: "Welcome back to Career Assistant Bot",
+      });
+      setIsLoading(false);
+    }, 1000);
+  };
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!signupEmail || !signupPassword || !signupConfirmPassword) {
+      toast({
+        title: "Missing information",
+        description: "Please fill in all fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (signupPassword !== signupConfirmPassword) {
+      toast({
+        title: "Password mismatch",
+        description: "Passwords do not match",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (signupPassword.length < 6) {
+      toast({
+        title: "Weak password",
+        description: "Password must be at least 6 characters",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    
+    setTimeout(() => {
+      const usersData = localStorage.getItem("users");
+      const users = usersData ? JSON.parse(usersData) : [];
+      
+      const existingUser = users.find((u: any) => u.email === signupEmail);
       
       if (existingUser) {
-        // Validate password
-        if (existingUser.password !== password) {
-          toast({
-            title: "Login failed",
-            description: "Invalid password",
-            variant: "destructive",
-          });
-          setIsLoading(false);
-          return;
-        }
-        localStorage.setItem("user", JSON.stringify({ email, authenticated: true }));
-        setIsAuthenticated(true);
         toast({
-          title: "Login successful",
-          description: "Welcome back to Career Assistant Bot",
+          title: "Account exists",
+          description: "An account with this email already exists. Please login.",
+          variant: "destructive",
         });
-      } else {
-        // Register new user
-        users.push({ email, password, createdAt: new Date().toISOString() });
-        localStorage.setItem("users", JSON.stringify(users));
-        localStorage.setItem("user", JSON.stringify({ email, authenticated: true }));
-        setIsAuthenticated(true);
-        toast({
-          title: "Account created",
-          description: "Welcome to Career Assistant Bot",
-        });
+        setIsLoading(false);
+        return;
       }
+      
+      users.push({ email: signupEmail, password: signupPassword, createdAt: new Date().toISOString() });
+      localStorage.setItem("users", JSON.stringify(users));
+      localStorage.setItem("user", JSON.stringify({ email: signupEmail, authenticated: true }));
+      setIsAuthenticated(true);
+      toast({
+        title: "Account created",
+        description: "Welcome to Career Assistant Bot",
+      });
       setIsLoading(false);
     }, 1000);
   };
@@ -93,8 +153,11 @@ const Index = () => {
   const handleLogout = () => {
     localStorage.removeItem("user");
     setIsAuthenticated(false);
-    setEmail("");
-    setPassword("");
+    setLoginEmail("");
+    setLoginPassword("");
+    setSignupEmail("");
+    setSignupPassword("");
+    setSignupConfirmPassword("");
     toast({
       title: "Logged out",
       description: "You have been logged out successfully",
@@ -106,49 +169,114 @@ const Index = () => {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center">Sign In</CardTitle>
+            <CardTitle className="text-2xl font-bold text-center">Career Assistant Bot</CardTitle>
             <CardDescription className="text-center">
               Access your career assistant securely
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <form onSubmit={handleEmailLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
+            <Tabs defaultValue="login" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="login">
+                <form onSubmit={handleLogin} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="login-email">Email</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="login-email"
+                        type="email"
+                        placeholder="Enter your email"
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="login-password">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="login-password"
+                        type="password"
+                        placeholder="Enter your password"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Signing in..." : "Sign In"}
-              </Button>
-            </form>
+                  <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading ? "Logging in..." : "Login"}
+                  </Button>
+                </form>
+              </TabsContent>
+
+              <TabsContent value="signup">
+                <form onSubmit={handleSignup} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email">Email</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="signup-email"
+                        type="email"
+                        placeholder="Enter your email"
+                        value={signupEmail}
+                        onChange={(e) => setSignupEmail(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-password">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="signup-password"
+                        type="password"
+                        placeholder="Create a password (min 6 characters)"
+                        value={signupPassword}
+                        onChange={(e) => setSignupPassword(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-confirm-password">Confirm Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="signup-confirm-password"
+                        type="password"
+                        placeholder="Re-enter your password"
+                        value={signupConfirmPassword}
+                        onChange={(e) => setSignupConfirmPassword(e.target.value)}
+                        className="pl-10"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading ? "Creating account..." : "Sign Up"}
+                  </Button>
+                </form>
+              </TabsContent>
+            </Tabs>
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
