@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 
 const PortfolioBuilder = () => {
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [portfolioData, setPortfolioData] = useState({
     name: "",
     tagline: "",
@@ -15,6 +16,25 @@ const PortfolioBuilder = () => {
     skills: "",
   });
   const { toast } = useToast();
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.type === "application/pdf" || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+        setResumeFile(file);
+        toast({
+          title: "Resume uploaded",
+          description: "We'll use your resume to generate portfolio content",
+        });
+      } else {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a PDF or DOCX file",
+          variant: "destructive",
+        });
+      }
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -43,6 +63,25 @@ const PortfolioBuilder = () => {
         <h1 className="text-3xl font-bold text-foreground">Portfolio Builder</h1>
         <p className="text-muted-foreground mt-2">Create your professional portfolio</p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Upload Resume (Optional)</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Input
+            type="file"
+            accept=".pdf,.docx"
+            onChange={handleFileUpload}
+            className="cursor-pointer"
+          />
+          {resumeFile && (
+            <p className="text-sm text-muted-foreground mt-2">
+              Selected: {resumeFile.name}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

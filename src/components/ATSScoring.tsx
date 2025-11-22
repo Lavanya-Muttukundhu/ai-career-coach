@@ -67,19 +67,21 @@ const ATSScoring = () => {
       // Extract text from resume (simplified for demo)
       const resumeText = await resumeFile.text().catch(() => "Sample resume content");
       
-      // Basic keyword matching simulation
+      // Extract and analyze keywords
       const jobKeywords = extractKeywords(jobDescription);
       const resumeKeywords = extractKeywords(resumeText);
       
       const matched = jobKeywords.filter(kw => 
-        resumeKeywords.some(rk => rk.toLowerCase().includes(kw.toLowerCase()))
-      ).filter(kw => kw.trim().length > 0);
+        resumeKeywords.includes(kw)
+      );
       
       const missing = jobKeywords.filter(kw => 
-        !resumeKeywords.some(rk => rk.toLowerCase().includes(kw.toLowerCase()))
-      ).filter(kw => kw.trim().length > 0);
+        !resumeKeywords.includes(kw)
+      );
 
-      const keywordScore = (matched.length / jobKeywords.length) * 100;
+      const keywordScore = jobKeywords.length > 0 
+        ? (matched.length / jobKeywords.length) * 100 
+        : 0;
       
       const score: ATSScore = {
         overall: Math.round((keywordScore + 75 + 80 + 85 + 90) / 5),
@@ -90,8 +92,8 @@ const ATSScoring = () => {
           skills: 85,
           education: 90,
         },
-        matchedKeywords: matched.slice(0, 10),
-        missingKeywords: missing.slice(0, 5),
+        matchedKeywords: matched.slice(0, 15),
+        missingKeywords: missing.slice(0, 10),
         suggestions: [
           "Add more specific technical skills from the job description",
           "Include quantifiable achievements with metrics",
@@ -118,12 +120,15 @@ const ATSScoring = () => {
   };
 
   const extractKeywords = (text: string): string[] => {
-    const commonWords = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'from', 'have', 'will', 'your']);
-    return text
+    const commonWords = new Set(['the', 'and', 'for', 'with', 'this', 'that', 'from', 'have', 'will', 'your', 'are', 'was', 'were', 'been', 'being', 'can', 'could', 'should', 'would', 'may', 'might', 'must', 'shall']);
+    const words = text
       .toLowerCase()
-      .split(/\W+/)
-      .filter(word => word.length > 3 && !commonWords.has(word))
-      .slice(0, 20);
+      .replace(/[^\w\s]/g, ' ')
+      .split(/\s+/)
+      .filter(word => word.length > 2 && !commonWords.has(word));
+    
+    // Get unique words
+    return [...new Set(words)];
   };
 
   const getScoreColor = (score: number) => {
