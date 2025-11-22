@@ -43,12 +43,41 @@ const Index = () => {
     setIsLoading(true);
     
     setTimeout(() => {
-      localStorage.setItem("user", JSON.stringify({ email, authenticated: true }));
-      setIsAuthenticated(true);
-      toast({
-        title: "Login successful",
-        description: "Welcome to Career Assistant Bot",
-      });
+      // Get existing users or create new array
+      const usersData = localStorage.getItem("users");
+      const users = usersData ? JSON.parse(usersData) : [];
+      
+      // Check if user exists
+      const existingUser = users.find((u: any) => u.email === email);
+      
+      if (existingUser) {
+        // Validate password
+        if (existingUser.password !== password) {
+          toast({
+            title: "Login failed",
+            description: "Invalid password",
+            variant: "destructive",
+          });
+          setIsLoading(false);
+          return;
+        }
+        localStorage.setItem("user", JSON.stringify({ email, authenticated: true }));
+        setIsAuthenticated(true);
+        toast({
+          title: "Login successful",
+          description: "Welcome back to Career Assistant Bot",
+        });
+      } else {
+        // Register new user
+        users.push({ email, password, createdAt: new Date().toISOString() });
+        localStorage.setItem("users", JSON.stringify(users));
+        localStorage.setItem("user", JSON.stringify({ email, authenticated: true }));
+        setIsAuthenticated(true);
+        toast({
+          title: "Account created",
+          description: "Welcome to Career Assistant Bot",
+        });
+      }
       setIsLoading(false);
     }, 1000);
   };

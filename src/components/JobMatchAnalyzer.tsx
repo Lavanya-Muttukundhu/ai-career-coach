@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 
 const JobMatchAnalyzer = () => {
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeText, setResumeText] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [analysis, setAnalysis] = useState<{
@@ -15,6 +17,27 @@ const JobMatchAnalyzer = () => {
     missingSkills: string[];
   } | null>(null);
   const { toast } = useToast();
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.type === "application/pdf" || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+        setResumeFile(file);
+        const text = await file.text().catch(() => "");
+        setResumeText(text);
+        toast({
+          title: "Resume uploaded",
+          description: "Resume content loaded for analysis",
+        });
+      } else {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a PDF or DOCX file",
+          variant: "destructive",
+        });
+      }
+    }
+  };
 
   const analyzeMatch = () => {
     if (!resumeText || !jobDescription) {
@@ -61,10 +84,23 @@ const JobMatchAnalyzer = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Your Resume</CardTitle>
+          <CardTitle>Upload Resume</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <Input
+            type="file"
+            accept=".pdf,.docx"
+            onChange={handleFileUpload}
+            className="cursor-pointer"
+          />
+          {resumeFile && (
+            <p className="text-sm text-muted-foreground">
+              Selected: {resumeFile.name}
+            </p>
+          )}
+          <Label htmlFor="resume-text">Or paste resume text</Label>
           <Textarea
+            id="resume-text"
             value={resumeText}
             onChange={(e) => setResumeText(e.target.value)}
             placeholder="Paste your resume text here..."

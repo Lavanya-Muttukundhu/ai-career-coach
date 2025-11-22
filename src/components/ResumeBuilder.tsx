@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Download } from "lucide-react";
 
 const ResumeBuilder = () => {
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -18,6 +19,25 @@ const ResumeBuilder = () => {
     skills: "",
   });
   const { toast } = useToast();
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.type === "application/pdf" || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+        setResumeFile(file);
+        toast({
+          title: "Resume uploaded",
+          description: `${file.name} is ready to edit`,
+        });
+      } else {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a PDF or DOCX file",
+          variant: "destructive",
+        });
+      }
+    }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -46,6 +66,25 @@ const ResumeBuilder = () => {
         <h1 className="text-3xl font-bold text-foreground">Resume Builder</h1>
         <p className="text-muted-foreground mt-2">Create your professional resume</p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Upload Existing Resume (Optional)</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Input
+            type="file"
+            accept=".pdf,.docx"
+            onChange={handleFileUpload}
+            className="cursor-pointer"
+          />
+          {resumeFile && (
+            <p className="text-sm text-muted-foreground mt-2">
+              Selected: {resumeFile.name}
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
