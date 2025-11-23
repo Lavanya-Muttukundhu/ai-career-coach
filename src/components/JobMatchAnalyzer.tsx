@@ -105,25 +105,22 @@ const JobMatchAnalyzer = () => {
           <CardTitle>Upload Resume</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Input
-            type="file"
-            accept=".pdf,.docx"
-            onChange={handleFileUpload}
-            className="cursor-pointer"
-          />
+          <div>
+            <Label>Select Resume File (PDF or DOCX)</Label>
+            <Input
+              type="file"
+              accept=".pdf,.docx"
+              onChange={handleFileUpload}
+              className="cursor-pointer mt-2"
+            />
+          </div>
           {resumeFile && (
-            <p className="text-sm text-muted-foreground">
-              Selected: {resumeFile.name}
-            </p>
+            <div className="p-3 bg-muted rounded-md">
+              <p className="text-sm font-medium text-foreground">
+                Selected: {resumeFile.name}
+              </p>
+            </div>
           )}
-          <Label htmlFor="resume-text">Or paste resume text</Label>
-          <Textarea
-            id="resume-text"
-            value={resumeText}
-            onChange={(e) => setResumeText(e.target.value)}
-            placeholder="Paste your resume text here..."
-            rows={8}
-          />
         </CardContent>
       </Card>
 
@@ -132,12 +129,16 @@ const JobMatchAnalyzer = () => {
           <CardTitle>Job Description</CardTitle>
         </CardHeader>
         <CardContent>
-          <Textarea
-            value={jobDescription}
-            onChange={(e) => setJobDescription(e.target.value)}
-            placeholder="Paste the job description here..."
-            rows={8}
-          />
+          <div>
+            <Label>Paste Job Description</Label>
+            <Textarea
+              value={jobDescription}
+              onChange={(e) => setJobDescription(e.target.value)}
+              placeholder="Paste the job description here..."
+              rows={10}
+              className="mt-2"
+            />
+          </div>
         </CardContent>
       </Card>
 
