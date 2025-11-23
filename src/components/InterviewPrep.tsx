@@ -41,24 +41,49 @@ const InterviewPrep = () => {
       return;
     }
 
-    // Generate tailored interview questions
-    const sampleQuestions = [
-      `Tell me about yourself and your experience in ${jobTitle}.`,
-      `What are your key strengths for this ${jobTitle} position?`,
-      `Describe a challenging project you handled as a ${jobTitle}.`,
-      `How do you stay updated with industry trends in ${jobTitle}?`,
-      `Where do you see yourself in 5 years as a ${jobTitle}?`,
-      `What technical skills do you bring to this ${jobTitle} role?`,
-      `How do you handle tight deadlines and pressure in your work?`,
-      `Give an example of how you solved a complex problem as a ${jobTitle}.`,
-      `What motivates you to excel in the ${jobTitle} field?`,
-      `How would you contribute to our team as a ${jobTitle}?`,
+    const behavioralQuestions = [
+      "Tell me about a time when you faced a significant challenge at work. How did you overcome it?",
+      "Describe a situation where you had to work with a difficult team member. How did you handle it?",
+      "Give an example of when you had to meet a tight deadline. What was your approach?",
+      "Tell me about a time you failed. What did you learn from the experience?",
+      "Describe a situation where you had to adapt to a major change at work.",
     ];
 
-    setQuestions(sampleQuestions);
+    const technicalQuestions = [
+      `What are the key technical skills required for a ${jobTitle} role, and how do you demonstrate them?`,
+      `Walk me through your approach to solving complex problems in ${jobTitle}.`,
+      `What tools and technologies are you most proficient with in your ${jobTitle} work?`,
+      `How do you stay current with emerging trends and technologies in ${jobTitle}?`,
+      `Describe your most technically challenging project as a ${jobTitle}.`,
+    ];
+
+    const situationalQuestions = [
+      "How would you prioritize multiple urgent tasks with competing deadlines?",
+      "What would you do if you discovered a critical error in a project just before delivery?",
+      "How would you handle receiving constructive criticism from your manager?",
+      "If you disagreed with your team's approach to a problem, what would you do?",
+      "How would you onboard yourself to a new team and unfamiliar technology?",
+    ];
+
+    const roleSpecificQuestions = [
+      `Why are you interested in this ${jobTitle} position specifically?`,
+      `What do you think are the biggest challenges facing ${jobTitle} professionals today?`,
+      `How does your previous experience prepare you for this ${jobTitle} role?`,
+      `What unique value would you bring to our team as a ${jobTitle}?`,
+      `Where do you see the ${jobTitle} field evolving in the next 3-5 years?`,
+    ];
+
+    const allQuestions = [
+      ...behavioralQuestions.slice(0, 3),
+      ...technicalQuestions,
+      ...situationalQuestions.slice(0, 3),
+      ...roleSpecificQuestions,
+    ];
+
+    setQuestions(allQuestions);
     toast({
       title: "Questions Generated",
-      description: `${sampleQuestions.length} interview questions ready`,
+      description: `${allQuestions.length} interview questions ready for ${jobTitle}`,
     });
   };
 
