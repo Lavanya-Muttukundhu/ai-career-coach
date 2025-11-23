@@ -39,6 +39,29 @@ const JobMatchAnalyzer = () => {
     }
   };
 
+  const extractSkills = (text: string): string[] => {
+    const techSkills = [
+      "javascript", "typescript", "react", "angular", "vue", "node.js", "python", "java", 
+      "c++", "c#", "sql", "nosql", "mongodb", "postgresql", "mysql", "aws", "azure", 
+      "docker", "kubernetes", "git", "agile", "scrum", "html", "css", "tailwind",
+      "express", "django", "flask", "spring", "rest", "api", "graphql", "redis",
+      "tensorflow", "pytorch", "machine learning", "ai", "data science", "analytics"
+    ];
+    
+    const softSkills = [
+      "communication", "leadership", "teamwork", "problem solving", "critical thinking",
+      "time management", "creativity", "adaptability", "collaboration"
+    ];
+    
+    const allSkills = [...techSkills, ...softSkills];
+    const lowerText = text.toLowerCase();
+    
+    return allSkills.filter(skill => {
+      const regex = new RegExp(`\\b${skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+      return regex.test(lowerText);
+    });
+  };
+
   const analyzeMatch = () => {
     if (!resumeText || !jobDescription) {
       toast({
@@ -49,19 +72,14 @@ const JobMatchAnalyzer = () => {
       return;
     }
 
-    // Simple keyword matching (will be enhanced with AI)
-    const resumeWords = resumeText.toLowerCase().split(/\s+/);
-    const jobWords = jobDescription.toLowerCase().split(/\s+/);
+    const resumeSkills = extractSkills(resumeText);
+    const jobSkills = extractSkills(jobDescription);
     
-    const commonSkills = ["javascript", "react", "python", "sql", "communication"];
-    const matched = commonSkills.filter(skill => 
-      resumeWords.includes(skill) && jobWords.includes(skill)
-    );
-    const missing = commonSkills.filter(skill => 
-      jobWords.includes(skill) && !resumeWords.includes(skill)
-    );
-
-    const score = Math.round((matched.length / (matched.length + missing.length)) * 100) || 0;
+    const matched = resumeSkills.filter(skill => jobSkills.includes(skill));
+    const missing = jobSkills.filter(skill => !resumeSkills.includes(skill));
+    
+    const totalRequired = jobSkills.length || 1;
+    const score = Math.round((matched.length / totalRequired) * 100);
 
     setAnalysis({
       matchScore: score,
@@ -141,24 +159,32 @@ const JobMatchAnalyzer = () => {
             </div>
 
             <div>
-              <Label>Matched Skills</Label>
+              <Label>Matched Skills ({analysis.matchedSkills.length})</Label>
               <div className="flex flex-wrap gap-2 mt-2">
-                {analysis.matchedSkills.map((skill) => (
-                  <Badge key={skill} variant="default">
-                    {skill}
-                  </Badge>
-                ))}
+                {analysis.matchedSkills.length > 0 ? (
+                  analysis.matchedSkills.map((skill, index) => (
+                    <Badge key={`${skill}-${index}`} variant="default">
+                      {skill}
+                    </Badge>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">No matching skills found</p>
+                )}
               </div>
             </div>
 
             <div>
-              <Label>Missing Skills</Label>
+              <Label>Missing Skills ({analysis.missingSkills.length})</Label>
               <div className="flex flex-wrap gap-2 mt-2">
-                {analysis.missingSkills.map((skill) => (
-                  <Badge key={skill} variant="destructive">
-                    {skill}
-                  </Badge>
-                ))}
+                {analysis.missingSkills.length > 0 ? (
+                  analysis.missingSkills.map((skill, index) => (
+                    <Badge key={`${skill}-${index}`} variant="destructive">
+                      {skill}
+                    </Badge>
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground">No missing skills - great match!</p>
+                )}
               </div>
             </div>
           </CardContent>
