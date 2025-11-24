@@ -5,28 +5,28 @@ import { Code2, Database, Brain, Lock } from "lucide-react";
 const TechStack = () => {
   const technologies = [
     {
-      category: "Backend Framework",
+      category: "Hardware Requirements",
       icon: <Code2 className="w-6 h-6" />,
       color: "bg-primary/10 text-primary",
-      items: ["Python 3.10+", "Flask", "REST API"]
+      items: ["Intel Core i5 or equivalent", "Minimum 8 GB RAM", "10 GB free storage", "Windows 10 / Linux 64-bit"]
     },
     {
-      category: "Database",
+      category: "Backend Framework",
       icon: <Database className="w-6 h-6" />,
       color: "bg-accent/10 text-accent",
-      items: ["MongoDB", "SQLite", "Local Storage"]
+      items: ["Python 3.10+", "Flask", "MongoDB / SQLite"]
     },
     {
-      category: "AI & ML Models",
+      category: "AI & ML Libraries",
       icon: <Brain className="w-6 h-6" />,
       color: "bg-success/10 text-success",
       items: ["Hugging Face Transformers", "spaCy NLP", "scikit-learn"]
     },
     {
-      category: "Security & Privacy",
+      category: "Core Libraries",
       icon: <Lock className="w-6 h-6" />,
       color: "bg-primary/10 text-primary",
-      items: ["bcrypt", "Local Execution", "Offline Mode"]
+      items: ["Flask", "PyMongo", "bcrypt", "Jinja2", "python-docx", "reportlab"]
     },
   ];
 
@@ -34,9 +34,9 @@ const TechStack = () => {
     <section className="py-24 bg-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">Technology Stack</h2>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">System Requirements</h2>
           <p className="text-xl text-muted-foreground">
-            Built with cutting-edge technologies for optimal performance and privacy
+            Hardware and software specifications for optimal performance
           </p>
         </div>
 

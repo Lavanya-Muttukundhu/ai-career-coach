@@ -45,6 +45,15 @@ const ResumeBuilder = () => {
   };
 
   const handleGenerate = () => {
+    if (!resumeFile) {
+      toast({
+        title: "Resume Required",
+        description: "Please upload a resume file",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!formData.fullName || !formData.email) {
       toast({
         title: "Missing Information",
@@ -69,7 +78,7 @@ const ResumeBuilder = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Upload Existing Resume (Optional)</CardTitle>
+          <CardTitle>Upload Resume</CardTitle>
         </CardHeader>
         <CardContent>
           <Input
@@ -77,6 +86,7 @@ const ResumeBuilder = () => {
             accept=".pdf,.docx"
             onChange={handleFileUpload}
             className="cursor-pointer"
+            required
           />
           {resumeFile && (
             <p className="text-sm text-muted-foreground mt-2">
