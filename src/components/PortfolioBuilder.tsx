@@ -33,8 +33,8 @@ const PortfolioBuilder = () => {
   const handleGenerate = () => {
     if (!resumeFile) {
       toast({
-        title: "Missing Resume",
-        description: "Please upload your resume to generate portfolio",
+        title: "Resume Required",
+        description: "Please upload a resume file to generate your portfolio",
         variant: "destructive",
       });
       return;
